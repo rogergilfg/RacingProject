@@ -53,7 +53,6 @@ public class KartIA : MonoBehaviour
 
         Vector3 direccion = path.nodes[currentNode + 1].position - transform.position;
         float distance = direccion.magnitude;
-        Debug.Log("Bujarrada " + distance);
         if (distance < distanceToNode)
         {
             currentNode += 1;
