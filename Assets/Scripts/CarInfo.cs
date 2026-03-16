@@ -9,13 +9,13 @@ public class CarInfo : MonoBehaviour
     public int checkPoint;
 
     private TimeSpan[] tiempoVueltas;
-    private DateTime inicioVueltaActual;
+    private float inicioVueltaActual;
 
     void Start()
     {
         levelManager = GameObject.Find("LevelManager").GetComponent<LevelManager>();
         tiempoVueltas = new TimeSpan[levelManager.totalLaps];
-        inicioVueltaActual = DateTime.Now;
+        inicioVueltaActual = Time.time;
     }
 
     public float GetRaceProgress()
@@ -27,14 +27,13 @@ public class CarInfo : MonoBehaviour
 
     public TimeSpan GetCurrentLapTime()
     {
-        return DateTime.Now - inicioVueltaActual;
+        return TimeSpan.FromSeconds(Time.time - inicioVueltaActual);
     }
 
     public void OnCrossedFinishLine()
     {
-        TimeSpan tiempoVuelta = DateTime.Now - inicioVueltaActual;
+        TimeSpan tiempoVuelta = TimeSpan.FromSeconds(Time.time - inicioVueltaActual);
 
-        // Guarda en el primer hueco libre
         for (int i = 0; i < tiempoVueltas.Length; i++)
         {
             if (tiempoVueltas[i].TotalSeconds <= 0)
@@ -44,11 +43,9 @@ public class CarInfo : MonoBehaviour
             }
         }
 
-        // Muestra el tiempo de la vuelta completada
         if (gameObject.CompareTag("Player"))
             levelManager.ShowLapTime(tiempoVuelta);
 
-        // Resetea el contador para la siguiente vuelta
-        inicioVueltaActual = DateTime.Now;
+        inicioVueltaActual = Time.time;
     }
 }
