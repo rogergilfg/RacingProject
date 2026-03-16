@@ -3,40 +3,38 @@ using UnityEngine;
 public class CheckPoint : MonoBehaviour
 {
     private LevelManager levelManager;
-    [SerializeField]
-    private int checkpoint;
+    [SerializeField] private int checkpoint;
 
     private void Start()
     {
         levelManager = GameObject.Find("LevelManager").GetComponent<LevelManager>();
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     private void OnTriggerEnter(Collider other)
     {
+        CarInfo car = other.gameObject.GetComponentInParent<CarInfo>();
+        if (car == null) return;
+
         if (gameObject.tag == "Meta")
         {
-            try
+            int lastCP = levelManager.checkPoints.Length - 1;
+            if (car.checkPoint >= lastCP)
             {
-                CarInfo car = other.gameObject.GetComponent<CarInfo>();
-                if (car.checkPoint == levelManager.checkPoints.Length - 1)
-                {
-                    car.lap += 1;
-                    car.checkPoint = 0;
-                }
+                // 1. Primero calculamos y mostramos el tiempo (antes de resetear)
+                car.OnCrossedFinishLine();
+                // 2. Luego sumamos vuelta y reseteamos checkpoint
+                car.lap += 1;
+                car.checkPoint = 0;
+                Debug.Log($"[{car.gameObject.name}] cruza meta - vuelta {car.lap}");
             }
-            catch { }
         }
         else
         {
-            try
+            if (car.checkPoint == checkpoint - 1)
             {
-                CarInfo car = other.gameObject.GetComponent<CarInfo>();
-                if (car.checkPoint == checkpoint - 1)
-                {
-                    car.checkPoint += 1;
-                }
+                car.checkPoint += 1;
+                Debug.Log($"[{car.gameObject.name}] checkpoint {car.checkPoint}");
             }
-            catch { }
         }
     }
 }

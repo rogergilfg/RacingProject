@@ -1,4 +1,4 @@
-using TMPro;
+ï»¿using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,16 +11,15 @@ public class CarController : MonoBehaviour
     [SerializeField] float brakeForce;
     [SerializeField] private MeshRenderer meshRenderer;
 
-
     private PlayerInput playerInput;
     private float aceleration;
     private float steer;
     private float brake;
+    private float reverse;
 
     public Rigidbody rb;
     public float maxSpeed;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         playerInput = GetComponent<PlayerInput>();
@@ -28,40 +27,45 @@ public class CarController : MonoBehaviour
         rb = GetComponent<Rigidbody>();
     }
 
-    // Update is called once per frame
     void Update()
     {
         aceleration = playerInput.actions["Acelerate"].ReadValue<float>();
         steer = playerInput.actions["Steer"].ReadValue<float>();
         brake = playerInput.actions["Brake"].ReadValue<float>();
-        if(brake > 0)
-        {
-            
-        }
+
+        reverse = Keyboard.current.sKey.isPressed ? 1f : 0f;
     }
 
     private void FixedUpdate()
     {
-        //Aceleración
-        if(rb.linearVelocity.magnitude < maxSpeed)
+        float speedAlongForward = Vector3.Dot(rb.linearVelocity, transform.forward);
+        bool withinSpeedLimit = Mathf.Abs(speedAlongForward) < maxSpeed;
+
+        // motorInput positivo = adelante, negativo = atras
+        float motorInput = aceleration - reverse;
+
+        // Aceleracion y Marcha atras
+
+        if (withinSpeedLimit
+            || (motorInput > 0f && speedAlongForward < 0f)
+            || (motorInput < 0f && speedAlongForward > 0f))
         {
-            wheelBL.motorTorque = parMotor * aceleration;
-            wheelBR.motorTorque = parMotor * aceleration;
+            wheelBL.motorTorque = parMotor * motorInput;
+            wheelBR.motorTorque = parMotor * motorInput;
         }
         else
         {
-            wheelBR.motorTorque = 0;
-            wheelBL.motorTorque = 0;
+            wheelBL.motorTorque = 0f;
+            wheelBR.motorTorque = 0f;
         }
 
-        Debug.Log(rb.linearVelocity.magnitude*3.6f);
-
-            //Rotacion
-            wheelFR.steerAngle = maxRot * steer;
+        // Rotacion
+        wheelFR.steerAngle = maxRot * steer;
         wheelFL.steerAngle = maxRot * steer;
 
         Vector3 wheelPos;
         Quaternion wheelRot;
+
         wheelBR.GetWorldPose(out wheelPos, out wheelRot);
         rotBR.transform.rotation = wheelRot;
 
@@ -72,12 +76,23 @@ public class CarController : MonoBehaviour
         rotFR.transform.rotation = wheelRot;
 
         wheelFL.GetWorldPose(out wheelPos, out wheelRot);
-        rotFL .transform.rotation = wheelRot;
+        rotFL.transform.rotation = wheelRot;
 
-        //Frenado
-        wheelBL.brakeTorque = brakeForce * brake;
-        wheelBR.brakeTorque = brakeForce * brake;
-        wheelFL.brakeTorque = brakeForce * brake;
-        wheelFR.brakeTorque = brakeForce * brake;
+        // Frenado
+    
+        if (reverse > 0f)
+        {
+            wheelBL.brakeTorque = 0f;
+            wheelBR.brakeTorque = 0f;
+            wheelFL.brakeTorque = 0f;
+            wheelFR.brakeTorque = 0f;
+        }
+        else
+        {
+            wheelBL.brakeTorque = brakeForce * brake;
+            wheelBR.brakeTorque = brakeForce * brake;
+            wheelFL.brakeTorque = brakeForce * brake;
+            wheelFR.brakeTorque = brakeForce * brake;
+        }
     }
 }
